@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiếng Anh 12 Global Success — Trường THPT Hàm Rồng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="version-badge" id="versionBadge">V3</span>
+        <div>
+          <h1>Tiếng Anh 12 — Global Success</h1>
+          <p>Trường THPT Hàm Rồng · Hệ thống học &amp; luyện tập tuần tự (Unit 5 – Unit 10)</p>
+          <p class="school-slogan">Hội tụ Tinh hoa - Kế thừa Truyền thống - Kiến tạo Tương lai. Uniting Excellence-Honoring Tradition-Creating the Future.</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="student-pill" id="studentPill">Chưa đăng nhập</span>
+        <button class="btn btn-topbar" id="openAccountManagerBtn" type="button" style="display:none;">👥 Quản lý tài khoản</button>
+        <button class="btn btn-topbar" id="openSheetSettingsBtn" type="button" style="display:none;">⚙ Google Sheet</button>
+        <button class="btn btn-topbar" id="switchStudentBtn" type="button">Đổi tài khoản</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="app-grid">
+      <aside class="sidebar">
+        <div class="sidebar-title">Danh sách bài học</div>
+        <div class="unit-list" id="unitList"></div>
+      </aside>
+
+      <section class="main-panel" id="mainPanel">
+        <div class="unit-header">
+          <div>
+            <h2 id="unitTitle">Đang tải bài học...</h2>
+            <div id="unitSubtitle" style="font-size:0.88rem; opacity:0.85;"></div>
+          </div>
+          <div>
+            <div style="font-size:0.82rem; font-weight:700;" id="unitProgressText">Tiến độ: 0/6 phần</div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" id="unitProgressBar" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="voice-bar">
+          <strong>🔊 Cấu hình giọng đọc (IPA &amp; Bài mẫu):</strong>
+          <label>Giọng:
+            <select id="voiceSelect"></select>
+          </label>
+          <label>Tốc độ:
+            <select id="rateSelect">
+              <option value="0.75">0.75x (Chậm)</option>
+              <option value="1" selected>1.0x (Chuẩn)</option>
+              <option value="1.15">1.15x (Nhanh)</option>
+            </select>
+          </label>
+        </div>
+
+        <nav class="part-tabs" id="partTabs"></nav>
+
+        <div id="partContent"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal Đăng nhập học sinh / giáo viên -->
+  <div class="modal-backdrop hidden" id="loginModal">
+    <div class="modal-card">
+      <h3>Đăng nhập hệ thống</h3>
+      <p style="font-size:0.82rem; font-weight:600; color:var(--blue-700); margin-bottom:6px; line-height:1.4;">Trường THPT Hàm Rồng — Hội tụ Tinh hoa - Kế thừa Truyền thống - Kiến tạo Tương lai. Uniting Excellence-Honoring Tradition-Creating the Future.</p>
+      <p style="font-size:0.9rem;">Nhập <strong>Mã học sinh</strong> (hoặc SĐT giáo viên) và Mật khẩu (học sinh ngầm định: <strong>123456</strong>).</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="inputPhone">Mã học sinh / SĐT giáo viên *</label>
+          <input id="inputPhone" type="tel" placeholder="Ví dụ: 2404444299 hoặc 0971231272" required pattern="[0-9+\s]{8,15}" />
+        </div>
+        <div class="form-group">
+          <label for="inputFullName">Họ và tên (tự điền theo Mã HS)</label>
+          <input id="inputFullName" type="text" placeholder="Ví dụ: Trần Trịnh Thiên An" />
+        </div>
+        <div class="form-group" id="classNameGroup">
+          <label for="inputClassName">Lớp</label>
+          <input id="inputClassName" type="text" placeholder="Ví dụ: 12A26 hoặc 12A19" />
+        </div>
+        <div class="form-group" id="passwordGroup">
+          <label for="inputPassword" id="passwordLabel">Mật khẩu * (Học sinh mặc định: 123456)</label>
+          <input id="inputPassword" type="password" placeholder="Nhập mật khẩu..." value="123456" required />
+        </div>
+        <div id="loginError" style="color:var(--blue-700); font-weight:700; font-size:0.86rem; margin-top:10px;"></div>
+        <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:10px;">
+          <button type="submit" class="btn btn-primary">Bắt đầu học →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Quản lý tài khoản học sinh (Chỉ dành cho Admin: Thầy Hoàng & Thầy Hoài Anh) -->
+  <div class="modal-backdrop hidden" id="accountManagerModal">
+    <div class="modal-card modal-card-lg">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h3 style="margin-bottom:0;">👥 Quản lý tài khoản học sinh</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="closeAccountManagerBtn">✕ Đóng</button>
+      </div>
+      <p style="font-size:0.86rem; margin-bottom:12px;">Chỉ tài khoản quản trị (Thầy Cao Xuân Hoàng, Thầy Nguyễn Hoài Anh) có quyền tạo, nạp và xuất danh sách học sinh.</p>
+
+      <form id="createStudentForm" class="admin-form-grid">
+        <input id="mgrFullName" type="text" placeholder="Họ và tên *" required />
+        <input id="mgrPhone" type="tel" placeholder="Mã HS / SĐT *" required />
+        <input id="mgrClass" type="text" placeholder="Lớp (VD: 12A26) *" required />
+        <input id="mgrPass" type="text" placeholder="Mật khẩu" value="123456" required />
+        <button type="submit" class="btn btn-primary btn-sm">+ Tạo / Cập nhật</button>
+      </form>
+
+      <div class="excel-toolbar">
+        <button type="button" class="btn btn-outline btn-sm" id="exportTemplateBtn">📥 Xuất mẫu Excel</button>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+          📤 Nạp từ Excel
+          <input type="file" id="importExcelInput" accept=".xlsx,.xls,.csv" style="display:none;" />
+        </label>
+        <button type="button" class="btn btn-primary btn-sm" id="exportStudentsBtn">📊 Xuất danh sách Excel</button>
+        <span id="mgrStatusMsg" style="font-size:0.84rem; font-weight:700;"></span>
+      </div>
+
+      <div style="max-height:300px; overflow-y:auto; margin-top:12px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Họ và tên</th>
+              <th>Mã HS / SĐT</th>
+              <th>Lớp</th>
+              <th>Mật khẩu</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cài đặt Google Sheet -->
+  <div class="modal-backdrop hidden" id="sheetModal">
+    <div class="modal-card">
+      <h3>Cài đặt lưu dữ liệu Google Sheet</h3>
+      <p style="font-size:0.86rem;">Dán URL Google Apps Script Web App (từ file <code>google-apps-script/Code.gs</code>) để tự động ghi điểm và tiến trình học sinh.</p>
+      <div class="form-group">
+        <label for="inputWebhookUrl">Apps Script Web App URL</label>
+        <input id="inputWebhookUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div id="sheetStatusMsg" style="font-size:0.84rem; margin-top:8px;"></div>
+      <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="btn btn-outline" id="closeSheetModalBtn">Đóng</button>
+        <button type="button" class="btn btn-primary" id="saveSheetModalBtn">Lưu cấu hình</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thư viện SheetJS đọc/xuất file Excel (.xlsx) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Dữ liệu các Unit (Tiếng Anh 12 Unit 5–10) -->
+  <script src="data/units_data.js"></script>
+  <script src="data/answer_keys.js"></script>
+  <script src="data/students_seed.js"></script>
+  <script src="js/sheets.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
